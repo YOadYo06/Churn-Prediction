@@ -1,0 +1,23 @@
+CREATE TABLE customers (
+    id                text PRIMARY KEY,
+    gender            text    NOT NULL,
+    senior_citizen    int     NOT NULL,
+    partner           text    NOT NULL,
+    dependents        text    NOT NULL,
+    tenure            int     NOT NULL,
+    phone_service     text    NOT NULL,
+    multiple_lines    text    NOT NULL,
+    internet_service  text    NOT NULL,
+    online_security   text    NOT NULL,
+    online_backup     text    NOT NULL,
+    device_protection text    NOT NULL,
+    tech_support      text    NOT NULL,
+    streaming_tv      text    NOT NULL,
+    streaming_movies  text    NOT NULL,
+    contract          text    NOT NULL,
+    paperless_billing text    NOT NULL,
+    payment_method    text    NOT NULL,
+    monthly_charges   double precision NOT NULL,
+    total_charges     double precision NOT NULL,
+    churned           boolean          -- NULL = not known yet
+);
