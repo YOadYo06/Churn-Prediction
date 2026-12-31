@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     api_key: str = "dev-key"
     batch_chunk: int = 5000
     max_attempts: int = 3
+    daily_batch_hour: int = 2  # UTC hour of the scheduled batch; -1 turns the schedule off
 
 
 settings = Settings()

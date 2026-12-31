@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from churn import registry
+from churn import batch, registry
 from churn.config import settings
 from churn.db import migrate, pool
 from churn.schema import Features
@@ -49,6 +49,12 @@ class PredictionRequest(BaseModel):
     features: Features
 
 
+class BatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+
+
 class Prediction(BaseModel):
     request_id: str
     customer_id: str
@@ -76,6 +82,20 @@ def predict(body: PredictionRequest, model: registry.LoadedModel = Depends(curre
             probability, threshold, used_version = old["probability"], old["threshold"], old["mlflow_version"]
     return Prediction(request_id=request_id, customer_id=body.customer_id, probability=probability,
                       will_churn=probability >= threshold, threshold=threshold, model_version=used_version)
+
+
+@v1.post("/batch-jobs", status_code=202)  # accepted: the worker does it later
+def start_batch(body: BatchRequest, _: registry.LoadedModel = Depends(current_model)):
+    return batch.create_job(body.request_id or uuid.uuid4().hex)
+
+
+@v1.get("/batch-jobs/{job_id}")
+def batch_status(job_id: int):
+    with pool().connection() as conn:
+        job = conn.execute("SELECT * FROM batch_jobs WHERE id = %s", (job_id,)).fetchone()
+    if not job:
+        raise HTTPException(404, "job not found")
+    return job
 
 
 @v1.get("/models/current")
