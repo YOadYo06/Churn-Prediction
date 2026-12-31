@@ -1,12 +1,14 @@
 import logging
 import secrets
+import time
 import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request
+from prometheus_client import make_asgi_app
 from pydantic import BaseModel, ConfigDict, Field
 
-from churn import batch, registry
+from churn import batch, metrics, registry
 from churn.config import settings
 from churn.db import migrate, pool
 from churn.schema import Features
@@ -66,6 +68,7 @@ class Prediction(BaseModel):
 
 @v1.post("/predictions", response_model=Prediction)
 def predict(body: PredictionRequest, model: registry.LoadedModel = Depends(current_model)):
+    started = time.perf_counter()
     request_id = body.request_id or uuid.uuid4().hex
     features = body.features.model_dump()
     probability = score(model, [features])[0]
@@ -80,6 +83,11 @@ def predict(body: PredictionRequest, model: registry.LoadedModel = Depends(curre
             if old["features"] != features:
                 raise HTTPException(409, "this request_id was already used with different features")
             probability, threshold, used_version = old["probability"], old["threshold"], old["mlflow_version"]
+    elapsed = time.perf_counter() - started
+    metrics.LATENCY.observe(elapsed)
+    metrics.PREDICTIONS.labels(str(probability >= threshold).lower()).inc()
+    # No customer id and no features in logs: the request_id is enough to find the row
+    log.info("prediction request_id=%s model=%s ms=%.0f", request_id, used_version, elapsed * 1000)
     return Prediction(request_id=request_id, customer_id=body.customer_id, probability=probability,
                       will_churn=probability >= threshold, threshold=threshold, model_version=used_version)
 
@@ -117,3 +125,5 @@ def health(request: Request):
 
 
 app.include_router(v1)
+app.mount("/metrics", make_asgi_app())  # keep this private in production
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
