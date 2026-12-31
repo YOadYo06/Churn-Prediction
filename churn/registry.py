@@ -13,6 +13,7 @@ from sklearn.pipeline import Pipeline
 
 from churn.config import settings
 from churn.db import pool
+from churn.psi import reference
 from churn.train import Result
 
 # MLflow stores models with "skops", which refuses unknown types (safer than pickle).
@@ -65,6 +66,9 @@ def register(result: Result) -> int:
         mlflow.log_metrics({f"baseline_{k}": v for k, v in result.baseline_test.items()})
         mlflow.log_metrics({f"cv_pr_auc_{k}": v for k, v in result.cv_scores.items()})
         mlflow.log_dict({"groups": result.groups, "factors": result.factors}, "report.json")
+        train_rows = result.data.x_train
+        probability = result.model.predict_proba(train_rows)[:, 1]
+        mlflow.log_dict(reference(train_rows.assign(probability=probability)), "reference.json")
         info = mlflow.sklearn.log_model(result.model, name="model", registered_model_name=settings.model_name,
                                         skops_trusted_types=TRUSTED_TYPES)
     version = int(info.registered_model_version)
