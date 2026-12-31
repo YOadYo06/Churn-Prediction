@@ -2,7 +2,7 @@ import pandas as pd
 
 from churn.pipeline import baseline, candidates
 from churn.split import split
-from churn.train import cv_pr_auc
+from churn.train import cv_pr_auc  # noqa
 from tests import factory
 
 
