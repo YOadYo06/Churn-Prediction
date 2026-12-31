@@ -1,0 +1,501 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Churn API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/predictions": {
+   "post": {
+    "summary": "Predict",
+    "operationId": "predict_v1_predictions_post",
+    "parameters": [
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PredictionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Prediction"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/batch-jobs": {
+   "post": {
+    "summary": "Start Batch",
+    "operationId": "start_batch_v1_batch_jobs_post",
+    "parameters": [
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BatchRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/batch-jobs/{job_id}": {
+   "get": {
+    "summary": "Batch Status",
+    "operationId": "batch_status_v1_batch_jobs__job_id__get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Job Id"
+      }
+     },
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/models/current": {
+   "get": {
+    "summary": "Model Info",
+    "operationId": "model_info_v1_models_current_get",
+    "parameters": [
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "BatchRequest": {
+    "properties": {
+     "request_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Request Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "BatchRequest"
+   },
+   "Features": {
+    "properties": {
+     "gender": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Gender"
+     },
+     "senior_citizen": {
+      "type": "integer",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Senior Citizen"
+     },
+     "partner": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Partner"
+     },
+     "dependents": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Dependents"
+     },
+     "tenure": {
+      "type": "integer",
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Tenure",
+      "description": "months as a customer"
+     },
+     "phone_service": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Phone Service"
+     },
+     "multiple_lines": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Multiple Lines"
+     },
+     "internet_service": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Internet Service"
+     },
+     "online_security": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Online Security"
+     },
+     "online_backup": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Online Backup"
+     },
+     "device_protection": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Device Protection"
+     },
+     "tech_support": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Tech Support"
+     },
+     "streaming_tv": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Streaming Tv"
+     },
+     "streaming_movies": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Streaming Movies"
+     },
+     "contract": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Contract"
+     },
+     "paperless_billing": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Paperless Billing"
+     },
+     "payment_method": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Payment Method"
+     },
+     "monthly_charges": {
+      "type": "number",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Monthly Charges"
+     },
+     "total_charges": {
+      "type": "number",
+      "maximum": 100000.0,
+      "minimum": 0.0,
+      "title": "Total Charges"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "gender",
+     "senior_citizen",
+     "partner",
+     "dependents",
+     "tenure",
+     "phone_service",
+     "multiple_lines",
+     "internet_service",
+     "online_security",
+     "online_backup",
+     "device_protection",
+     "tech_support",
+     "streaming_tv",
+     "streaming_movies",
+     "contract",
+     "paperless_billing",
+     "payment_method",
+     "monthly_charges",
+     "total_charges"
+    ],
+    "title": "Features"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Prediction": {
+    "properties": {
+     "request_id": {
+      "type": "string",
+      "title": "Request Id"
+     },
+     "customer_id": {
+      "type": "string",
+      "title": "Customer Id"
+     },
+     "probability": {
+      "type": "number",
+      "title": "Probability"
+     },
+     "will_churn": {
+      "type": "boolean",
+      "title": "Will Churn"
+     },
+     "threshold": {
+      "type": "number",
+      "title": "Threshold"
+     },
+     "model_version": {
+      "type": "integer",
+      "title": "Model Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "request_id",
+     "customer_id",
+     "probability",
+     "will_churn",
+     "threshold",
+     "model_version"
+    ],
+    "title": "Prediction"
+   },
+   "PredictionRequest": {
+    "properties": {
+     "request_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Request Id"
+     },
+     "customer_id": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Customer Id"
+     },
+     "features": {
+      "$ref": "#/components/schemas/Features"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "customer_id",
+     "features"
+    ],
+    "title": "PredictionRequest"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}
