@@ -1,4 +1,7 @@
-"""Compare models, choose a threshold, then look at the test set once.   python -m churn.train"""
+"""Compare models, choose a threshold, then look at the test set once, and register the result.
+
+    python -m churn.train
+"""
 from dataclasses import dataclass
 
 import pandas as pd
@@ -8,6 +11,7 @@ from sklearn.pipeline import Pipeline
 
 from churn.config import settings
 from churn.dataset import labelled_customers
+from churn.db import migrate
 from churn.evaluate import choose_threshold, cost, metrics
 from churn.pipeline import baseline, candidates
 from churn.split import Split, split
@@ -93,5 +97,15 @@ def report(result: Result) -> None:
               f"precision {values['precision']:.3f}")
 
 
+def main() -> None:
+    from churn.registry import register  # imported here: registry imports this module
+
+    migrate()
+    result = train(labelled_customers())
+    report(result)
+    version = register(result)
+    print(f"registered version {version}; to use it: python -m churn.promote {version}")
+
+
 if __name__ == "__main__":
-    report(train(labelled_customers()))
+    main()

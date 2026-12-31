@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://churn:churn@localhost:5434/churn"
     mlflow_tracking_uri: str = "sqlite:///mlflow.db"
     model_name: str = "churn"
+    artifacts_location: str = ""  # empty = MLflow's default (./mlruns)
     data_path: str = "data/telco.csv"
 
     seed: int = 42
