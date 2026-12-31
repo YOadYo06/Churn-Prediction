@@ -1,4 +1,48 @@
+# Database only:           docker compose up -d
+# The whole application:   docker compose --profile app up -d --build
+x-app: &app
+  build: .
+  image: churn-app
+  profiles: ["app"]
+  environment:
+    DATABASE_URL: postgresql://churn:churn@postgres:5432/churn
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    API_KEY: ${API_KEY:-dev-key}
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    mlflow: { condition: service_healthy }
+
 services:
+  mlflow:
+    build: .
+    image: churn-app
+    profiles: ["app"]
+    command: >-
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000,127.0.0.1:5000
+    ports: ["127.0.0.1:5000:5000"]     # no login: only reachable from your computer
+    volumes: ["mlflow:/mlflow"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 6
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "churn.worker"]
+
   postgres:
     image: postgres:16
     environment:
@@ -16,3 +60,4 @@ services:
 
 volumes:
   pgdata:
+  mlflow:
