@@ -1,3 +1,4 @@
+import atexit
 from functools import lru_cache
 from pathlib import Path
 
@@ -27,5 +28,7 @@ def migrate() -> None:
 @lru_cache
 def pool() -> ConnectionPool:
     """`with pool().connection()` commits on success and rolls back on error."""
-    return ConnectionPool(settings.database_url, min_size=1, max_size=10, open=True,
-                          kwargs={"row_factory": dict_row})
+    connections = ConnectionPool(settings.database_url, min_size=1, max_size=10, open=True,
+                                 kwargs={"row_factory": dict_row})
+    atexit.register(connections.close)  # scripts exit cleanly
+    return connections
