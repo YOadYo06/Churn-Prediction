@@ -7,3 +7,6 @@ numpy==2.6.0
 matplotlib==3.11.2
 scikit-learn==1.10.0
 mlflow==3.19.0
+fastapi==0.170.4
+uvicorn[standard]==0.58.0
+httpx==0.29.0

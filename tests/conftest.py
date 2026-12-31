@@ -35,7 +35,17 @@ def production(trained):
     from churn.registry import promote, register
 
     with pool().connection() as conn:
-        conn.execute("DELETE FROM model_versions")
+        conn.execute("TRUNCATE model_versions CASCADE")
     version = register(trained)
     promote(version)
     return version
+
+
+@pytest.fixture
+def client(production):
+    from fastapi.testclient import TestClient
+
+    from churn.api import app
+
+    with TestClient(app, headers={"X-API-Key": "dev-key"}) as c:  # "with" loads the model
+        yield c
